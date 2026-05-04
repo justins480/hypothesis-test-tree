@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Which Hypothesis Test Should I Use?</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f9fafb;
+    --surface-2: #f3f4f6;
+    --border: #e5e7eb;
+    --border-strong: #d1d5db;
+    --text: #111827;
+    --text-muted: #4b5563;
+    --text-faint: #6b7280;
+    --accent: #1f2937;
+    --accent-soft: #eef2ff;
+    --accent-soft-border: #c7d2fe;
+    --result-bg: #f0f9ff;
+    --result-border: #bae6fd;
+    --result-text: #0c4a6e;
+    --shadow: 0 1px 2px rgba(17,24,39,0.04), 0 1px 3px rgba(17,24,39,0.06);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+  }
+
+  header.page-head {
+    margin-bottom: 18px;
+  }
+
+  h1 {
+    font-size: 26px;
+    font-weight: 600;
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+  }
+
+  .subtitle {
+    color: var(--text-muted);
+    font-size: 15px;
+    margin: 0;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--border);
+    margin: 22px 0 22px;
+  }
+
+  .tab-btn {
+    background: transparent;
+    border: 0;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-faint);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    font-family: inherit;
+    transition: color 0.15s, border-color 0.15s;
+  }
+
+  .tab-btn:hover { color: var(--text); }
+
+  .tab-btn.active {
+    color: var(--text);
+    border-bottom-color: var(--accent);
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Walker */
+  .breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    margin-bottom: 18px;
+    min-height: 24px;
+    font-size: 13px;
+    color: var(--text-faint);
+  }
+
+  .crumb {
+    background: var(--surface-2);
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+  }
+
+  .crumb-sep { color: var(--border-strong); }
+
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+  }
+
+  .question-text {
+    font-size: 19px;
+    font-weight: 600;
+    margin: 0 0 10px;
+    color: var(--text);
+  }
+
+  .question-hint {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin: 0 0 18px;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.05s;
+  }
+
+  .option-btn:hover {
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+
+  .option-btn:active { transform: translateY(1px); }
+
+  .controls {
+    display: flex;
+    gap: 8px;
+    margin-top: 18px;
+  }
+
+  .btn {
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .btn:hover { border-color: var(--accent); background: var(--surface); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* Result card */
+  .result-card {
+    background: var(--result-bg);
+    border: 1px solid var(--result-border);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+  }
+
+  .result-eyebrow {
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--text-faint);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .result-name {
+    font-size: 22px;
+    font-weight: 600;
+    margin: 0 0 14px;
+    color: var(--result-text);
+  }
+
+  .result-section {
+    margin-top: 16px;
+  }
+
+  .result-section h4 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-faint);
+    margin: 0 0 6px;
+    font-weight: 600;
+  }
+
+  .result-section p,
+  .result-section li {
+    margin: 0 0 4px;
+    font-size: 15px;
+    color: var(--text);
+  }
+
+  .result-section ul {
+    padding-left: 20px;
+    margin: 0;
+  }
+
+  .formula {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    background: rgba(255,255,255,0.7);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 14px;
+    display: inline-block;
+    color: var(--text);
+  }
+
+  .hypotheses {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  /* Flowchart */
+  .flowchart-frame {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    overflow-x: auto;
+  }
+
+  .flowchart-frame svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-width: 720px;
+  }
+
+  .flow-note {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin: 12px 2px 0;
+  }
+
+  /* Print */
+  @media print {
+    .tabs, .controls { display: none; }
+    .tab-panel { display: block !important; }
+    .question-card, .result-card, .flowchart-frame {
+      box-shadow: none;
+      page-break-inside: avoid;
+    }
+  }
+
+  @media (max-width: 560px) {
+    h1 { font-size: 22px; }
+    .question-text { font-size: 17px; }
+    .result-name { font-size: 19px; }
+    .wrap { padding: 18px 14px 40px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="page-head">
+    <h1>Which Hypothesis Test Should I Use?</h1>
+    <p class="subtitle">A guided decision tree for intro statistics. Answer a few questions, or view the full flowchart.</p>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" role="tab" data-tab="walker">Walk me through it</button>
+    <button class="tab-btn" role="tab" data-tab="flowchart">See the flowchart</button>
+  </div>
+
+  <!-- Walker -->
+  <section class="tab-panel active" id="walker" role="tabpanel">
+    <div class="breadcrumbs" id="breadcrumbs" aria-live="polite"></div>
+    <div id="walker-stage"></div>
+    <div class="controls">
+      <button class="btn" id="back-btn">Back</button>
+      <button class="btn" id="reset-btn">Start over</button>
+    </div>
+  </section>
+
+  <!-- Flowchart -->
+  <section class="tab-panel" id="flowchart" role="tabpanel">
+    <div class="flowchart-frame">
+      <svg viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hypothesis test decision tree flowchart">
+        <defs>
+          <style>
+            .node-decision { fill: #ffffff; stroke: #4b5563; stroke-width: 1.5; }
+            .node-result { fill: #f0f9ff; stroke: #0284c7; stroke-width: 1.5; }
+            .node-root { fill: #f9fafb; stroke: #111827; stroke-width: 2; }
+            .label { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; fill: #111827; }
+            .label-bold { font-weight: 600; }
+            .label-result { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; fill: #0c4a6e; font-weight: 600; }
+            .edge-label { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; fill: #4b5563; font-style: italic; }
+            .branch { stroke: #9ca3af; stroke-width: 1.5; fill: none; }
+          </style>
+        </defs>
+
+        <!-- Root: What type of data? -->
+        <rect class="node-root" x="395" y="15" width="210" height="50" rx="10" />
+        <text class="label label-bold" x="500" y="38" text-anchor="middle">Start</text>
+        <text class="label" x="500" y="55" text-anchor="middle">What type of data?</text>
+
+        <!-- Edges from root -->
+        <path class="branch" d="M 460 65 Q 460 100 270 110" />
+        <path class="branch" d="M 540 65 Q 540 100 730 110" />
+        <text class="edge-label" x="345" y="92" text-anchor="middle">Quantitative (means)</text>
+        <text class="edge-label" x="650" y="92" text-anchor="middle">Categorical (proportions)</text>
+
+        <!-- Level 2: How many samples? (left, quant) -->
+        <rect class="node-decision" x="170" y="110" width="200" height="50" rx="10" />
+        <text class="label label-bold" x="270" y="133" text-anchor="middle">How many samples?</text>
+        <text class="label" x="270" y="150" text-anchor="middle">(quantitative)</text>
+
+        <!-- Level 2: How many samples? (right, cat) -->
+        <rect class="node-decision" x="630" y="110" width="200" height="50" rx="10" />
+        <text class="label label-bold" x="730" y="133" text-anchor="middle">How many samples?</text>
+        <text class="label" x="730" y="150" text-anchor="middle">(categorical)</text>
+
+        <!-- Edges from quant "How many samples?" -->
+        <path class="branch" d="M 230 160 Q 230 200 155 220" />
+        <path class="branch" d="M 310 160 Q 310 200 400 220" />
+        <text class="edge-label" x="175" y="195" text-anchor="middle">One</text>
+        <text class="edge-label" x="370" y="195" text-anchor="middle">Two</text>
+
+        <!-- Edges from cat "How many samples?" -->
+        <path class="branch" d="M 690 160 Q 690 280 740 380" />
+        <path class="branch" d="M 770 160 Q 800 280 870 380" />
+        <text class="edge-label" x="660" y="270" text-anchor="middle">One</text>
+        <text class="edge-label" x="845" y="270" text-anchor="middle">Two</text>
+
+        <!-- Level 3 (quant): σ known? -->
+        <rect class="node-decision" x="55" y="220" width="200" height="50" rx="10" />
+        <text class="label label-bold" x="155" y="243" text-anchor="middle">Is σ known?</text>
+        <text class="label" x="155" y="260" text-anchor="middle">(population SD)</text>
+
+        <!-- Level 3 (quant): Paired? -->
+        <rect class="node-decision" x="300" y="220" width="200" height="50" rx="10" />
+        <text class="label label-bold" x="400" y="243" text-anchor="middle">Paired or independent?</text>
+
+        <!-- Edges from σ known? -->
+        <path class="branch" d="M 110 270 Q 110 320 80 380" />
+        <path class="branch" d="M 200 270 Q 200 320 220 380" />
+        <text class="edge-label" x="80" y="320" text-anchor="middle">Yes</text>
+        <text class="edge-label" x="225" y="320" text-anchor="middle">No</text>
+
+        <!-- Edges from Paired? -->
+        <path class="branch" d="M 350 270 Q 350 320 360 380" />
+        <path class="branch" d="M 450 270 Q 450 320 500 380" />
+        <text class="edge-label" x="338" y="320" text-anchor="middle">Paired</text>
+        <text class="edge-label" x="503" y="320" text-anchor="middle">Independent</text>
+
+        <!-- Leaves: results row at y=380 -->
+        <!-- 1-sample z (mean) -->
+        <rect class="node-result" x="20" y="380" width="130" height="60" rx="10" />
+        <text class="label-result" x="85" y="405" text-anchor="middle">1-sample z-test</text>
+        <text class="label-result" x="85" y="422" text-anchor="middle">for a mean</text>
+
+        <!-- 1-sample t (mean) -->
+        <rect class="node-result" x="160" y="380" width="130" height="60" rx="10" />
+        <text class="label-result" x="225" y="405" text-anchor="middle">1-sample t-test</text>
+        <text class="label-result" x="225" y="422" text-anchor="middle">for a mean</text>
+
+        <!-- Paired t -->
+        <rect class="node-result" x="300" y="380" width="130" height="60" rx="10" />
+        <text class="label-result" x="365" y="405" text-anchor="middle">Paired t-test</text>
+        <text class="label-result" x="365" y="422" text-anchor="middle">(matched pairs)</text>
+
+        <!-- 2-sample t -->
+        <rect class="node-result" x="440" y="380" width="130" height="60" rx="10" />
+        <text class="label-result" x="505" y="405" text-anchor="middle">2-sample t-test</text>
+        <text class="label-result" x="505" y="422" text-anchor="middle">(independent means)</text>
+
+        <!-- 1-prop z -->
+        <rect class="node-result" x="675" y="380" width="130" height="60" rx="10" />
+        <text class="label-result" x="740" y="405" text-anchor="middle">1-sample z-test</text>
+        <text class="label-result" x="740" y="422" text-anchor="middle">for a proportion</text>
+
+        <!-- 2-prop z -->
+        <rect class="node-result" x="815" y="380" width="130" height="60" rx="10" />
+        <text class="label-result" x="880" y="405" text-anchor="middle">2-sample z-test</text>
+        <text class="label-result" x="880" y="422" text-anchor="middle">for proportions</text>
+
+        <!-- Legend -->
+        <rect x="20" y="475" width="22" height="14" rx="3" fill="#ffffff" stroke="#4b5563" stroke-width="1.5" />
+        <text class="label" x="50" y="487">Decision</text>
+        <rect x="135" y="475" width="22" height="14" rx="3" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5" />
+        <text class="label" x="165" y="487">Test to use</text>
+      </svg>
+    </div>
+    <p class="flow-note">Tip: in your browser, use <strong>Ctrl/⌘+P</strong> to print this page — the flowchart is print-ready.</p>
+  </section>
+</div>
+
+<script>
+  // ---- Decision tree data ----
+  const tree = {
+    start: {
+      type: "question",
+      question: "What type of data are you working with?",
+      hint: "Quantitative data has numerical values you can average (heights, scores, times). Categorical data sorts items into groups, and you usually count successes or compute a proportion (yes/no, pass/fail).",
+      options: [
+        { label: "Quantitative — I'm analyzing a mean", crumb: "Quantitative", next: "q_means_samples" },
+        { label: "Categorical — I'm analyzing a proportion", crumb: "Categorical", next: "q_props_samples" }
+      ]
+    },
+    q_means_samples: {
+      type: "question",
+      question: "How many samples are you working with?",
+      hint: "One sample compares a single group's mean to a known/claimed value. Two samples compare the means of two groups.",
+      options: [
+        { label: "One sample (compare to a known value)", crumb: "1 sample", next: "q_sigma" },
+        { label: "Two samples (compare two groups)", crumb: "2 samples", next: "q_paired" }
+      ]
+    },
+    q_sigma: {
+      type: "question",
+      question: "Is the population standard deviation σ known?",
+      hint: "In real classroom data σ is almost never known. If the problem only gives you the sample SD (s), then σ is unknown.",
+      options: [
+        { label: "Yes — σ is given", crumb: "σ known", next: "r_z_mean" },
+        { label: "No — only the sample SD (s) is known", crumb: "σ unknown", next: "r_t_mean" }
+      ]
+    },
+    q_paired: {
+      type: "question",
+      question: "Are the two samples paired or independent?",
+      hint: "Paired data comes from the same subjects measured twice (before/after) or from naturally matched pairs (twins, siblings). Independent samples come from two unrelated groups.",
+      options: [
+        { label: "Paired / matched pairs", crumb: "paired", next: "r_paired_t" },
+        { label: "Independent samples", crumb: "independent", next: "r_two_sample_t" }
+      ]
+    },
+    q_props_samples: {
+      type: "question",
+      question: "How many samples are you working with?",
+      hint: "One sample compares a group's proportion to a known/claimed value. Two samples compare proportions across two groups.",
+      options: [
+        { label: "One sample (compare to a known proportion)", crumb: "1 sample", next: "r_one_prop_z" },
+        { label: "Two samples (compare two proportions)", crumb: "2 samples", next: "r_two_prop_z" }
+      ]
+    },
+
+    // ---- Results ----
+    r_z_mean: {
+      type: "result",
+      name: "One-sample z-test for a mean",
+      use: "Test whether a population mean μ equals a hypothesized value when the population standard deviation σ is known.",
+      h0: "H₀:  μ = μ₀",
+      ha: "Hₐ:  μ ≠ μ₀   (or μ > μ₀,  or μ < μ₀)",
+      statistic: "z = (x̄ − μ₀) ÷ (σ / √n)",
+      conditions: [
+        "Random sample from the population",
+        "Independent observations (10% rule if sampling without replacement)",
+        "Population is approximately normal, OR n ≥ 30 (CLT)"
+      ]
+    },
+    r_t_mean: {
+      type: "result",
+      name: "One-sample t-test for a mean",
+      use: "Test whether a population mean μ equals a hypothesized value when σ is unknown (you only have the sample SD s).",
+      h0: "H₀:  μ = μ₀",
+      ha: "Hₐ:  μ ≠ μ₀   (or μ > μ₀,  or μ < μ₀)",
+      statistic: "t = (x̄ − μ₀) ÷ (s / √n),    df = n − 1",
+      conditions: [
+        "Random sample from the population",
+        "Independent observations (10% rule)",
+        "Population is approximately normal, OR n ≥ 30 (CLT)"
+      ]
+    },
+    r_paired_t: {
+      type: "result",
+      name: "Paired t-test (matched pairs)",
+      use: "Two measurements are linked (same subject before/after, twins, naturally matched pairs). You analyze the differences d = x₁ − x₂.",
+      h0: "H₀:  μ_d = 0",
+      ha: "Hₐ:  μ_d ≠ 0   (or > 0,  or < 0)",
+      statistic: "t = d̄ ÷ (s_d / √n),    df = n − 1",
+      conditions: [
+        "Pairs are randomly selected (or treatments randomly assigned within pairs)",
+        "Differences are independent",
+        "Differences are approximately normal, OR n ≥ 30"
+      ]
+    },
+    r_two_sample_t: {
+      type: "result",
+      name: "Two-sample t-test for means (independent)",
+      use: "Compare the means of two independent groups when σ is unknown. (Most intro stats courses use Welch's t-test, which doesn't assume equal variances.)",
+      h0: "H₀:  μ₁ = μ₂   (i.e., μ₁ − μ₂ = 0)",
+      ha: "Hₐ:  μ₁ ≠ μ₂   (or > 0,  or < 0)",
+      statistic: "t = (x̄₁ − x̄₂) ÷ √( s₁²/n₁ + s₂²/n₂ )",
+      conditions: [
+        "Two independent random samples",
+        "Each population approximately normal, OR each n ≥ 30",
+        "The two samples are independent of each other"
+      ]
+    },
+    r_one_prop_z: {
+      type: "result",
+      name: "One-sample z-test for a proportion",
+      use: "Test whether a population proportion p equals a hypothesized value p₀.",
+      h0: "H₀:  p = p₀",
+      ha: "Hₐ:  p ≠ p₀   (or > p₀,  or < p₀)",
+      statistic: "z = (p̂ − p₀) ÷ √( p₀(1 − p₀) / n )",
+      conditions: [
+        "Random sample",
+        "Independence (10% rule if sampling without replacement)",
+        "Large counts:   n·p₀ ≥ 10   AND   n·(1 − p₀) ≥ 10"
+      ]
+    },
+    r_two_prop_z: {
+      type: "result",
+      name: "Two-sample z-test for proportions",
+      use: "Compare proportions from two independent groups (e.g., success rate in treatment vs. control).",
+      h0: "H₀:  p₁ = p₂",
+      ha: "Hₐ:  p₁ ≠ p₂   (or > 0,  or < 0)",
+      statistic: "z = (p̂₁ − p̂₂) ÷ √( p̂_c (1 − p̂_c) (1/n₁ + 1/n₂) ),   p̂_c = pooled proportion",
+      conditions: [
+        "Two independent random samples",
+        "Independence within each (10% rule)",
+        "Large counts:   n₁p̂_c, n₁(1 − p̂_c), n₂p̂_c, n₂(1 − p̂_c) all ≥ 10"
+      ]
+    }
+  };
+
+  // ---- State ----
+  let path = []; // array of { nodeId, choiceLabel, crumb }
+  let currentId = "start";
+
+  const stage = document.getElementById("walker-stage");
+  const breadcrumbs = document.getElementById("breadcrumbs");
+  const backBtn = document.getElementById("back-btn");
+  const resetBtn = document.getElementById("reset-btn");
+
+  function render() {
+    const node = tree[currentId];
+    breadcrumbs.innerHTML = path.length
+      ? path.map((p, i) =>
+          `<span class="crumb">${escapeHtml(p.crumb)}</span>` +
+          (i < path.length - 1 ? '<span class="crumb-sep">›</span>' : '')
+        ).join('<span class="crumb-sep">›</span>')
+      : '<span style="color:var(--text-faint)">Start by answering the question below.</span>';
+
+    if (node.type === "question") {
+      stage.innerHTML = `
+        <div class="question-card">
+          <p class="question-text">${escapeHtml(node.question)}</p>
+          ${node.hint ? `<p class="question-hint">${escapeHtml(node.hint)}</p>` : ""}
+          <div class="options">
+            ${node.options.map((opt, idx) =>
+              `<button class="option-btn" data-idx="${idx}">${escapeHtml(opt.label)}</button>`
+            ).join('')}
+          </div>
+        </div>
+      `;
+      stage.querySelectorAll(".option-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = +btn.getAttribute("data-idx");
+          const opt = node.options[idx];
+          path.push({ nodeId: currentId, choiceLabel: opt.label, crumb: opt.crumb });
+          currentId = opt.next;
+          render();
+        });
+      });
+    } else {
+      // result
+      stage.innerHTML = `
+        <div class="result-card">
+          <div class="result-eyebrow">Recommended test</div>
+          <h2 class="result-name">${escapeHtml(node.name)}</h2>
+
+          <div class="result-section">
+            <h4>When to use it</h4>
+            <p>${escapeHtml(node.use)}</p>
+          </div>
+
+          <div class="result-section">
+            <h4>Hypotheses</h4>
+            <p class="hypotheses">${escapeHtml(node.h0)}</p>
+            <p class="hypotheses">${escapeHtml(node.ha)}</p>
+          </div>
+
+          <div class="result-section">
+            <h4>Test statistic</h4>
+            <span class="formula">${escapeHtml(node.statistic)}</span>
+          </div>
+
+          <div class="result-section">
+            <h4>Conditions to check</h4>
+            <ul>
+              ${node.conditions.map(c => `<li>${escapeHtml(c)}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    backBtn.disabled = path.length === 0;
+  }
+
+  function goBack() {
+    if (path.length === 0) return;
+    const last = path.pop();
+    currentId = last.nodeId;
+    render();
+  }
+
+  function reset() {
+    path = [];
+    currentId = "start";
+    render();
+  }
+
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  backBtn.addEventListener("click", goBack);
+  resetBtn.addEventListener("click", reset);
+
+  // Tabs
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(btn.dataset.tab).classList.add("active");
+    });
+  });
+
+  render();
+</script>
+</body>
+</html>
